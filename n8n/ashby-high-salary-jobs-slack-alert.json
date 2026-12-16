@@ -1,0 +1,57 @@
+{
+  "name": "Ashby High-Salary New Jobs to Slack Alert (Delta Mode)",
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 24 }] } },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/accommodating_fuel~ashby-jobs-delta-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"companies\": [\n    \"https://jobs.ashbyhq.com/ramp\",\n    \"https://jobs.ashbyhq.com/perplexity\",\n    \"https://jobs.ashbyhq.com/linear\"\n  ],\n  \"withSalaryOnly\": true,\n  \"deltaMode\": true,\n  \"includeRemoved\": false,\n  \"stateStoreName\": \"ashby-jobs-delta-state\",\n  \"maxJobsPerCompany\": 50\n}",
+        "options": {}
+      },
+      "id": "apify-run-sync",
+      "name": "Fetch Net-New Ashby Jobs With Salaries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": { "conditions": { "string": [{ "value1": "={{ $json.jobKey }}", "operation": "isNotEmpty" }] } },
+      "id": "filter-non-empty",
+      "name": "Only If New Jobs Exist",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "ashby-job-alerts", "mode": "name" },
+        "text": "=*New Ashby Role at {{ $json.companySlug }}*\n*{{ $json.title }}* ({{ $json.location || 'Unspecified' }})\nComp: {{ $json.compensationText || 'Not listed' }}\n<{{ $json.jobUrl }}|Apply>"
+      },
+      "id": "slack-notify",
+      "name": "Post New Ashby Job to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [940, 280]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": { "main": [[{ "node": "Fetch Net-New Ashby Jobs With Salaries", "type": "main", "index": 0 }]] },
+    "Fetch Net-New Ashby Jobs With Salaries": { "main": [[{ "node": "Only If New Jobs Exist", "type": "main", "index": 0 }]] },
+    "Only If New Jobs Exist": { "main": [[{ "node": "Post New Ashby Job to Slack", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

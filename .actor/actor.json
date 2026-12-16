@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "ashby-jobs-delta-scraper",
+  "title": "Ashby Jobs Scraper & Salary Tracker — New Role Alerts",
+  "description": "Scrape live Ashby job boards via public JSON API with structured salary ranges, equity flags, remote status & departments. Optional net-new delta mode bills only newly opened roles ($0.40/1K, $0 add-ons).",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "readme": "../README.md",
+  "defaultMemoryMbytes": 512
+}

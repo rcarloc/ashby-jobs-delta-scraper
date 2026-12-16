@@ -1,0 +1,109 @@
+{
+  "title": "Ashby Jobs Scraper & Salary Tracker Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "companies": {
+      "title": "Ashby Job Board URLs or Company Slugs",
+      "type": "array",
+      "description": "List of jobs.ashbyhq.com/{slug} URLs or bare Ashby company slugs (e.g. openai, ramp, perplexity, linear).",
+      "editor": "stringList",
+      "prefill": [
+        "https://jobs.ashbyhq.com/ramp",
+        "https://jobs.ashbyhq.com/perplexity",
+        "https://jobs.ashbyhq.com/linear"
+      ]
+    },
+    "titleKeywords": {
+      "title": "Include Title Keywords",
+      "type": "array",
+      "description": "Keep only jobs whose title contains at least one case-insensitive keyword.",
+      "editor": "stringList",
+      "default": []
+    },
+    "excludeKeywords": {
+      "title": "Exclude Title Keywords",
+      "type": "array",
+      "description": "Drop jobs whose title contains any of these keywords.",
+      "editor": "stringList",
+      "default": []
+    },
+    "departmentKeywords": {
+      "title": "Department / Team Keywords",
+      "type": "array",
+      "description": "Keep only jobs whose department or team matches one of these keywords.",
+      "editor": "stringList",
+      "default": []
+    },
+    "locationKeywords": {
+      "title": "Location Keywords",
+      "type": "array",
+      "description": "Keep only jobs whose primary or secondary location matches at least one keyword.",
+      "editor": "stringList",
+      "default": []
+    },
+    "remoteOnly": {
+      "title": "Remote Only",
+      "type": "boolean",
+      "description": "Keep only remote-eligible jobs.",
+      "default": false
+    },
+    "minSalary": {
+      "title": "Minimum Salary (0 = all)",
+      "type": "number",
+      "description": "Keep jobs whose salaryMax (or salaryMin) >= minSalary.",
+      "default": 0,
+      "minimum": 0
+    },
+    "withSalaryOnly": {
+      "title": "With Published Salary Only",
+      "type": "boolean",
+      "description": "Keep only postings with published compensation/salary figures.",
+      "default": false
+    },
+    "postedWithinDays": {
+      "title": "Posted Within Days (0 = all)",
+      "type": "integer",
+      "description": "Keep only postings published within the last N days.",
+      "default": 0,
+      "minimum": 0
+    },
+    "includeDescription": {
+      "title": "Include Full Plaintext Description",
+      "type": "boolean",
+      "description": "Include stripped plaintext job description (at $0 extra charge).",
+      "default": false
+    },
+    "deltaMode": {
+      "title": "Net-New Delta Mode (Zero Duplicate Billing)",
+      "type": "boolean",
+      "description": "Persist seen jobKeys in Named KV Store and output/bill only net-new openings since the previous run.",
+      "default": false
+    },
+    "includeRemoved": {
+      "title": "Include Closed/Removed Roles (Free in Delta Mode)",
+      "type": "boolean",
+      "description": "Emit disappeared postings with deltaStatus='removed' and billable=false.",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist seen jobKeys.",
+      "editor": "textfield",
+      "default": "ashby-jobs-delta-state"
+    },
+    "maxJobsPerCompany": {
+      "title": "Max Jobs Per Company",
+      "type": "integer",
+      "description": "Maximum number of filtered jobs to emit per company.",
+      "default": 50,
+      "prefill": 5,
+      "minimum": 1,
+      "maximum": 5000
+    }
+  },
+  "required": [
+    "companies"
+  ]
+}

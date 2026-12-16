@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Ashby Job Board &amp; Salary Explorer (OpenAI, Ramp, Perplexity CSV/JSON)</title>
+  <meta name="description" content="Inspect live Ashby job boards, salary ranges, equity offers, and remote roles directly via public Ashby JSON APIs with zero login. Export clean CSV or JSON." />
+  <link rel="canonical" href="https://rcarloc.github.io/ashby-jobs-delta-scraper/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Ashby Job Board & Salary Explorer",
+        "url": "https://rcarloc.github.io/ashby-jobs-delta-scraper/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free zero-login browser tool to inspect AshbyHQ job boards, compensation ranges, equity flags, and export CSV or JSON."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does this include published Ashby salary and equity data?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. It queries Ashby's public posting API with includeCompensation=true to extract salary min/max, currency, and equity summary strings." }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I track newly opened high-salary Ashby jobs on Slack automatically?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Use accommodating_fuel/ashby-jobs-delta-scraper on Apify with deltaMode enabled ($0.40/1K jobs, zero add-on fees) and import our free n8n Slack workflow." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f1f5f9; --muted: #94a3b8; --accent: #8b5cf6; --teal: #14b8a6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
+    header h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header p { margin: 0 0 18px; color: var(--muted); }
+    .cta-bar { background: linear-gradient(135deg, #2e1065, #0f172a); border: 1px solid #6d28d9; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .cta-bar strong { display: block; color: #ede9fe; }
+    .cta-bar span { font-size: 0.9rem; color: #ddd6fe; }
+    .btn { background: var(--teal); color: #042f2e; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.92rem; }
+    .btn.sec { background: #1e293b; color: var(--text); border: 1px solid #334155; font-weight: 600; }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    input[type="text"], input[type="number"] { background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+    #target-input { flex: 1 1 320px; }
+    #filter-q { flex: 1 1 200px; }
+    #min-salary { width: 130px; }
+    .chip { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; }
+    .status-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .status { font-size: 0.88rem; color: #c4b5fd; }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .grid { display: grid; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .badge { font-size: 0.76rem; font-weight: 700; color: #a78bfa; text-transform: uppercase; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card h3 a { color: #f8fafc; text-decoration: none; }
+    .card h3 a:hover { color: #5eead4; text-decoration: underline; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .tag { padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; }
+    .tag.rem { background: #064e3b; color: #6ee7b7; }
+    .tag.comp { background: #4c1d95; color: #ede9fe; }
+    footer { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 0.86rem; color: var(--muted); }
+    footer a { color: #5eead4; text-decoration: none; margin-right: 14px; }
+  </style>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "28a9e392ba214ce3b0c98f9e4c1db54a"}'></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Free Ashby Job Board &amp; Salary Explorer</h1>
+      <p>Search live AshbyHQ job boards, compensation ranges, equity flags, and departments directly in your browser — zero login, CSV/JSON export.</p>
+    </header>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Automate daily new-role Slack alerts &amp; salary monitoring across Ashby companies?</strong>
+        <span>Our dedicated Apify Actor includes salaries, descriptions &amp; Net-New Delta Mode at flat $0.40 / 1,000 jobs ($0 add-ons).</span>
+      </div>
+      <div>
+        <a class="btn" href="https://apify.com/accommodating_fuel/ashby-jobs-delta-scraper" target="_blank" rel="noopener">Run Ashby Actor on Apify</a>
+        <a class="btn sec" href="https://github.com/rcarloc/ashby-jobs-delta-scraper/blob/main/n8n/ashby-high-salary-jobs-slack-alert.json" target="_blank" rel="noopener">n8n Template</a>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="row">
+        <input id="target-input" type="text" value="https://jobs.ashbyhq.com/ramp" placeholder="Ashby URL (jobs.ashbyhq.com/ramp) or slug (openai, perplexity)" />
+        <button id="fetch-btn" class="btn" type="button">Fetch Ashby Jobs</button>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" data-example="https://jobs.ashbyhq.com/ramp">Ramp</button>
+        <button class="chip" type="button" data-example="https://jobs.ashbyhq.com/perplexity">Perplexity</button>
+        <button class="chip" type="button" data-example="https://jobs.ashbyhq.com/openai">OpenAI</button>
+        <button class="chip" type="button" data-example="https://jobs.ashbyhq.com/linear">Linear</button>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <input id="filter-q" type="text" placeholder="Filter by title, department, or location..." />
+        <input id="min-salary" type="number" min="0" step="10000" placeholder="Min Salary $" />
+        <label style="font-size:0.9rem; display:flex; align-items:center; gap:6px;"><input id="salary-only" type="checkbox" /> Has salary</label>
+        <label style="font-size:0.9rem; display:flex; align-items:center; gap:6px;"><input id="remote-only" type="checkbox" /> Remote only</label>
+        <button class="btn sec" id="dl-csv" type="button">Export CSV</button>
+        <button class="btn sec" id="dl-json" type="button">Export JSON</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <div id="status" class="status">Ready.</div>
+      <div id="result-count" class="meta"></div>
+    </div>
+    <main id="jobs-list" class="grid"></main>
+
+    <footer>
+      <strong>More Zero-Login Tools:</strong>
+      <a href="https://rcarloc.github.io/ats-jobs-delta-scraper/">Multi-ATS Jobs Explorer</a>
+      <a href="https://rcarloc.github.io/shopify-price-stock-delta-monitor/">Shopify Price Explorer</a>
+      <a href="https://rcarloc.github.io/appstore-reviews-delta-monitor/">App Store Reviews Explorer</a>
+      <a href="https://rcarloc.github.io/gpsr-label-generator/">EU GPSR Label Generator</a>
+      <a href="https://github.com/rcarloc/ashby-jobs-delta-scraper">GitHub Source</a>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

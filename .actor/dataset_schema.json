@@ -1,0 +1,44 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Ashby Jobs Overview",
+      "transformation": {
+        "fields": [
+          "companySlug",
+          "deltaStatus",
+          "title",
+          "department",
+          "location",
+          "isRemote",
+          "salaryMin",
+          "salaryMax",
+          "salaryCurrency",
+          "offersEquity",
+          "compensationText",
+          "publishedAt",
+          "jobUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companySlug": { "label": "Company", "format": "text" },
+          "deltaStatus": { "label": "Delta", "format": "text" },
+          "title": { "label": "Job Title", "format": "text" },
+          "department": { "label": "Department", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "isRemote": { "label": "Remote", "format": "boolean" },
+          "salaryMin": { "label": "Min Salary", "format": "number" },
+          "salaryMax": { "label": "Max Salary", "format": "number" },
+          "salaryCurrency": { "label": "Currency", "format": "text" },
+          "offersEquity": { "label": "Equity", "format": "boolean" },
+          "compensationText": { "label": "Compensation", "format": "text" },
+          "publishedAt": { "label": "Published", "format": "date" },
+          "jobUrl": { "label": "URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Ashby Jobs & Salaries Output",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Ashby Jobs Overview",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}
