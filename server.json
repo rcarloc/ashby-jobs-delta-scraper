@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rcarloc/ashby-jobs-delta-scraper",
+  "title": "Ashby Jobs & Salary Scraper (Apify MCP)",
+  "description": "Query live AshbyHQ job boards with structured salaries, equity flags, and net-new role alerts via Apify MCP.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/rcarloc/ashby-jobs-delta-scraper",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=accommodating_fuel/ashby-jobs-delta-scraper"
+    }
+  ]
+}
